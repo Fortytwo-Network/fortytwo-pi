@@ -39,7 +39,7 @@ Fortytwo models appear in `/model` only after Pi has a key for the provider.
 
 ## Select the model
 
-Run `/model`, search for `qwen3.8` and choose `qwen/qwen3.8-27b [fortytwo]`. Press **Ctrl+S** to make it the default. From the command line:
+Run `/model` and choose a Fortytwo model. The default in this guide is `qwen/qwen3.8-27b`: search for `qwen3.8`. The same list includes DeepSeek V4.1 Flash 1017, its free model, and Nemotron 3.5 Super VL. Press **Ctrl+S** to make the choice the default. From the command line:
 
 ```sh
 pi --provider fortytwo --model qwen/qwen3.8-27b
@@ -52,6 +52,9 @@ While a Fortytwo model is active, the status line shows "Powered by Fortytwo".
 | Model ID | Name | Context (tokens) | Max output (tokens) | Input | Input price (USD / 1M tokens) | Output price (USD / 1M tokens) | Cached input price (USD / 1M tokens) |
 |---|---|---|---|---|---|---|---|
 | `qwen/qwen3.8-27b` | Qwen3.8 27B | 262,144 | 235,929 | text, image | 0.425 | 2.55 | 0.085 |
+| `deepseek/deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash 1017 | 1,048,576 | 262,144 | text, image | 0.30 | 1.20 | 0.014 |
+| `deepseek/deepseek-v4.1-flash-1017:free` | DeepSeek V4.1 Flash 1017 Free | 1,048,576 | 262,144 | text, image | 0 | 0 | 0 |
+| `nvidia/nemotron-3.5-super-vl` | Nemotron 3.5 Super VL | 262,144 | 235,929 | text, image | 0.15 | 0.45 | 0.015 |
 
 Current models: [Models](https://docs.fortytwo.network/docs/models). Current prices: [Pricing](https://docs.fortytwo.network/docs/pricing).
 

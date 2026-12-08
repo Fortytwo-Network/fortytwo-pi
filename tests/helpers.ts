@@ -1,9 +1,11 @@
 import { createProviderConfig, PROVIDER_ID } from "../src/provider.ts";
 import type { Model } from "@earendil-works/pi-ai";
 
-export function model(): Model<"openai-completions"> {
+export function model(id = "qwen/qwen3.8-27b"): Model<"openai-completions"> {
   const config = createProviderConfig({});
-  return { ...config.models[0]!, api: config.api, baseUrl: config.baseUrl, provider: PROVIDER_ID };
+  const found = config.models.find((candidate) => candidate.id === id);
+  if (found === undefined) throw new Error(`Unknown model: ${id}`);
+  return { ...found, api: config.api, baseUrl: config.baseUrl, provider: PROVIDER_ID };
 }
 export function sse(deltas: object[], finish = "stop", usage?: object): Response {
   const data = deltas.map(delta => ({ id: "synthetic", object: "chat.completion.chunk", choices: [{ index: 0, delta, finish_reason: null }] }));

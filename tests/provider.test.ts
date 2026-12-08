@@ -8,10 +8,31 @@ import { createProviderConfig, DEFAULT_BASE_URL } from "../src/provider.ts";
 const context = () => normalizeContext({ messages: [{ role: "user", content: "Synthetic request", timestamp: 0 }] });
 
 test("model metadata matches verified catalog limits and prices", () => {
- const m = model();
- assert.equal(m.contextWindow, 262144); assert.equal(m.maxTokens, 235929);
- assert.deepEqual(m.cost, {input:0.425, output:2.55, cacheRead:0.085, cacheWrite:0});
- assert.deepEqual(m.input, ["text", "image"]);
+ const models = createProviderConfig({}).models.map((entry) => ({
+  id: entry.id, name: entry.name, contextWindow: entry.contextWindow, maxTokens: entry.maxTokens, cost: entry.cost, input: entry.input,
+ }));
+ assert.deepEqual(models, [
+  { id: "qwen/qwen3.8-27b", name: "Qwen3.8 27B", contextWindow: 262144, maxTokens: 235929, cost: { input: 0.425, output: 2.55, cacheRead: 0.085, cacheWrite: 0 }, input: ["text", "image"] },
+  { id: "deepseek/deepseek-v4.1-flash-1017", name: "DeepSeek V4.1 Flash 1017", contextWindow: 1048576, maxTokens: 262144, cost: { input: 0.3, output: 1.2, cacheRead: 0.014, cacheWrite: 0 }, input: ["text", "image"] },
+  { id: "deepseek/deepseek-v4.1-flash-1017:free", name: "DeepSeek V4.1 Flash 1017 Free", contextWindow: 1048576, maxTokens: 262144, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, input: ["text", "image"] },
+  { id: "nvidia/nemotron-3.5-super-vl", name: "Nemotron 3.5 Super VL", contextWindow: 262144, maxTokens: 235929, cost: { input: 0.15, output: 0.45, cacheRead: 0.015, cacheWrite: 0 }, input: ["text", "image"] },
+ ]);
+});
+
+test("each catalog model is requested with its own id and output ceiling", async () => {
+ for (const entry of createProviderConfig({}).models) {
+  let sent = false;
+  await streamSimple(model(entry.id), context(), { apiKey: "synthetic-test-key", fetch: async (input, init) => {
+   const request = new Request(input, init);
+   const payload = record(await request.json());
+   assert.equal(payload.model, entry.id);
+   assert.equal(payload.max_completion_tokens, entry.maxTokens);
+   assert.equal(request.url, "https://api.fortytwo.network/v1/chat/completions");
+   sent = true;
+   return sse([{ content: "ok" }]);
+  }}).result();
+  assert.ok(sent);
+ }
 });
 
 for (const level of ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const) {

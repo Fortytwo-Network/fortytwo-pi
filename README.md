@@ -39,10 +39,10 @@ Fortytwo models appear in `/model` only after Pi has a key for the provider.
 
 ## Select the model
 
-Run `/model`, search for `qwen3.8` and choose `qwen/qwen3.8-27b [fortytwo]`. Press **Ctrl+S** to make it the default. From the command line:
+Run `/model`, search for `laser-blue` and choose `fortytwo/laser-blue [fortytwo]`. Press **Ctrl+S** to make it the default. From the command line:
 
 ```sh
-pi --provider fortytwo --model qwen/qwen3.8-27b
+pi --provider fortytwo --model fortytwo/laser-blue
 ```
 
 While a Fortytwo model is active, the status line shows "Powered by Fortytwo".
@@ -51,13 +51,15 @@ While a Fortytwo model is active, the status line shows "Powered by Fortytwo".
 
 | Model ID | Name | Context (tokens) | Max output (tokens) | Input | Input price (USD / 1M tokens) | Output price (USD / 1M tokens) | Cached input price (USD / 1M tokens) |
 |---|---|---|---|---|---|---|---|
-| `qwen/qwen3.8-27b` | Qwen3.8 27B | 262,144 | 235,929 | text, image | 0.425 | 2.55 | 0.085 |
+| `fortytwo/laser-blue` | Laser Blue | 1,048,576 | 393,216 | text, image | 0.225 | 0.9 | 0.004 |
+| `deepseek/deepseek-v4.1-flash-1214` | DeepSeek V4.1 Flash 1214 | 1,048,576 | 393,216 | text, image | 0.15 | 0.6 | 0.003 |
+| `qwen/qwen4-35b-a3b` | Qwen4 35B-A3B | 1,048,576 | 131,072 | text, image | 0.06 | 0.36 | 0.003 |
 
-Current models: [Models](https://docs.fortytwo.network/docs/models). Current prices: [Pricing](https://docs.fortytwo.network/docs/pricing).
+Prices are standard rates before promotions. Current models: [Models](https://docs.fortytwo.network/docs/models). Current prices: [Pricing](https://docs.fortytwo.network/docs/pricing).
 
 ## Reasoning
 
-Use `/thinking` to set the reasoning level and **Ctrl+S** to save it. We recommend **medium**.
+Use `/thinking` to set the reasoning level and **Ctrl+S** to save it. Fortytwo recommends **xhigh**.
 
 | Pi level | Sent to the API as `reasoning_effort` |
 |---|---|
@@ -73,7 +75,7 @@ Add to `~/.pi/agent/settings.json`:
 ```json
 {
   "defaultProvider": "fortytwo",
-  "defaultModel": "qwen/qwen3.8-27b",
+  "defaultModel": "fortytwo/laser-blue",
   "defaultThinkingLevel": "medium"
 }
 ```

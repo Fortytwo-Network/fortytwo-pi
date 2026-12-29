@@ -19,7 +19,7 @@ writeFileSync(join(agent, "settings.json"), JSON.stringify({retry:{enabled:false
 const compactionAgent = join(temporary, "agent-compaction");
 mkdirSync(compactionAgent);
 writeFileSync(join(compactionAgent, "settings.json"), JSON.stringify({retry:{enabled:false},compaction:{enabled:true,reserveTokens:8000,keepRecentTokens:6000}}));
-writeFileSync(join(compactionAgent, "models.json"), JSON.stringify({providers:{fortytwo:{modelOverrides:{"qwen/qwen3.8-27b":{contextWindow:40000,maxTokens:6000}}}}}));
+writeFileSync(join(compactionAgent, "models.json"), JSON.stringify({providers:{fortytwo:{modelOverrides:{"fortytwo/laser-blue":{contextWindow:40000,maxTokens:6000}}}}}));
 const words = ["river","stone","cloud","amber","signal","harbor","lantern","meadow","copper","falcon","orbit","timber","velvet","quartz"];
 for (let part = 1; part <= 5; part++) {
  const lines = [part === 1 ? "FACT A: the first half of the answer is ALPHA-731." : `This is part ${part} of 5.`];
@@ -38,12 +38,14 @@ try {
  run(["install",root]);
  const common=["--no-skills","--no-mcp","--no-context-files"];
  const listing=run([...common,"--list-models","fortytwo"]);
- assert.match(listing,/qwen\/qwen3\.8-27b/);
+ for (const id of ["fortytwo/laser-blue", "deepseek/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b"]) {
+  assert.ok(listing.includes(id), id);
+ }
  const results: Record<string,string> = {};
  // "off" sends reasoning_effort "none"; "medium" is what Pi sends when no level is chosen,
  // so it covers reasoning replay between tool calls on the default path.
  for (const thinking of ["off","medium"] as const) {
-  const output=run([...common,"--no-session","--tools","read","--provider","fortytwo","--model","qwen/qwen3.8-27b","--thinking",thinking,"--mode","json","-p","Read first.txt, follow its instruction to read the second file, and return only the verification code."]);
+  const output=run([...common,"--no-session","--tools","read","--provider","fortytwo","--model","fortytwo/laser-blue","--thinking",thinking,"--mode","json","-p","Read first.txt, follow its instruction to read the second file, and return only the verification code."]);
   const events: Array<{type:string;message?:{role:string;stopReason?:string;content?:Array<{type:string;text?:string}>}}> = output.split("\n").filter(line=>line.startsWith("{")).map(line=>JSON.parse(line));
   const toolResults=events.filter(e=>e.type==="tool_execution_end");
   const messages=events.filter(e=>e.type==="message_end"&&e.message?.role==="assistant");
@@ -55,7 +57,7 @@ try {
   results[thinking]=`pass (${toolResults.length} tool results)`;
  }
  run(["install",root],compactionAgent);
- const output=run([...common,"--no-session","--tools","read","--provider","fortytwo","--model","qwen/qwen3.8-27b","--thinking","medium","--mode","json","-p","Read part1.txt in full: call read with only the path, never pass offset or limit. Then read part2.txt, part3.txt, part4.txt and part5.txt the same way, one file per tool call, in order. Then reply with FACT A's value and FACT B's value joined by a plus sign, nothing else."],compactionAgent,600000);
+ const output=run([...common,"--no-session","--tools","read","--provider","fortytwo","--model","fortytwo/laser-blue","--thinking","medium","--mode","json","-p","Read part1.txt in full: call read with only the path, never pass offset or limit. Then read part2.txt, part3.txt, part4.txt and part5.txt the same way, one file per tool call, in order. Then reply with FACT A's value and FACT B's value joined by a plus sign, nothing else."],compactionAgent,600000);
  const events: Array<{type:string;aborted?:boolean;errorMessage?:string;result?:{tokensBefore?:number;summary?:string};message?:{role:string;stopReason?:string;content?:Array<{type:string;text?:string}>}}> = output.split("\n").filter(line=>line.startsWith("{")).map(line=>JSON.parse(line));
  const compactions=events.filter(e=>e.type==="compaction_end");
  const final=events.filter(e=>e.type==="message_end"&&e.message?.role==="assistant").at(-1)?.message;

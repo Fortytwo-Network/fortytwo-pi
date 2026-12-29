@@ -1,9 +1,9 @@
 import { createProviderConfig, PROVIDER_ID } from "../src/provider.ts";
 import type { Model } from "@earendil-works/pi-ai";
 
-export function model(): Model<"openai-completions"> {
+export function model(index = 0): Model<"openai-completions"> {
   const config = createProviderConfig({});
-  return { ...config.models[0]!, api: config.api, baseUrl: config.baseUrl, provider: PROVIDER_ID };
+  return { ...config.models[index]!, api: config.api, baseUrl: config.baseUrl, provider: PROVIDER_ID };
 }
 export function sse(deltas: object[], finish = "stop", usage?: object): Response {
   const data = deltas.map(delta => ({ id: "synthetic", object: "chat.completion.chunk", choices: [{ index: 0, delta, finish_reason: null }] }));
